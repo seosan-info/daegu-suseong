@@ -3712,7 +3712,7 @@ function nsEach(list, limit, fn){
 /* 대구 수성구 정류장 전체(약 1,700곳) — 12시간 캐시 */
 function nsStops(){
   try {
-    const raw = localStorage.getItem('daegu-suseong_stops_v1');
+    const raw = localStorage.getItem('daegu-suseong_stops_v2');
     if (raw){
       const o = JSON.parse(raw);
       if (o && o.v && o.v.length && Date.now() - o.t < 12 * 3600 * 1000) return Promise.resolve(o.v);
@@ -3728,11 +3728,11 @@ function nsStops(){
     if (parts[0].length < 1000 || parts[1].length < 1000) return parts;
     return nsMore(3, []).then(rest => parts.concat(rest));
   }).then(parts => {
-    const v = parts[0].concat(parts[1]).map(s => ({
+    const v = [].concat.apply([], parts).map(s => ({
       id: String(s.nodeid || ''), nm: String(s.nodenm || '').trim(), no: String(s.nodeno || ''),
       lat: Number(s.gpslati), lng: Number(s.gpslong)
     })).filter(s => s.id && s.nm && isFinite(s.lat) && isFinite(s.lng));
-    try { localStorage.setItem('daegu-suseong_stops_v1', JSON.stringify({ t:Date.now(), v:v })); } catch(e){}
+    try { localStorage.setItem('daegu-suseong_stops_v2', JSON.stringify({ t:Date.now(), v:v })); } catch(e){}
     return v;
   });
 }
@@ -4181,7 +4181,7 @@ function nsTopSave(id, res){
 }
 function nsStopsSync(){
   try {
-    const o = JSON.parse(localStorage.getItem(NSTOP.key.replace(/_nearstop$/, '_stops_v1')) || 'null');
+    const o = JSON.parse(localStorage.getItem(NSTOP.key.replace(/_nearstop$/, '_stops_v2')) || 'null');
     if (o && o.v && o.v.length) return o.v;
   } catch(e){}
   return null;
